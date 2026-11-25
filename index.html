@@ -45,7 +45,7 @@ function attachZoomHandler(viewer, zoomFactor){//各地図の倍率のための�
     function updateScale(){
         const zoom = viewer.viewport.getZoom(true);		// 現在の倍率
         const baseScale = zoom * viewer.zoomFactor;		// 最小倍率を基準にスケーリング
-	const mobileScale = window.innerWidth < 768 ? 0.2 : 1;	// スマホ用スケール設定 サイズ0.2倍
+	const mobileScale = window.innerWidth < 768 ? 0.3 : 1;	// スマホ用スケール設定 サイズ0.3倍
 
         viewer.element.querySelectorAll('.map-marker').forEach(el => {
             const initial = el.dataset.initialTransform || "";
@@ -82,10 +82,17 @@ function addMarker(viewer, imageX, imageY, label, zahyouFlag, icon, spriteX, spr
 
   const scaleRatio = iconSize / cellSize;
 
+  const isMobile = window.innerWidth < 768;
+
 // 文字サイズ設定
   const markerStyle = {
     scale: 1.2,             // 表示倍率
-    fontSize: "10px",       // 文字サイズ
+
+    // PC・スマホで文字サイズを変更
+    fontSize: isMobile
+        ? (viewer.markerFontSize * 1.8) + "px"
+        : viewer.markerFontSize + "px",
+
     fontWeight: "bold",     // 太字
     iconSize: iconSize || 24 // アイコンサイズ（デフォルト24px）
   };
@@ -121,7 +128,7 @@ function addMarker(viewer, imageX, imageY, label, zahyouFlag, icon, spriteX, spr
     labelHTML = `
       <div style="line-height:1.2; font-size:${markerStyle.fontSize};">
         ${label}<br>
-        <span style="font-size:8px; opacity:0.7;">
+        <span style="font-size:${isMobile ? 12 : 8}px; opacity:0.7;">
           (${csvX}/${csvZ})
         </span>
       </div>
@@ -235,8 +242,6 @@ window.addEventListener("resize", () => {
 });
 
 
-const isMobile = window.innerWidth < 768;
-
 /* =========================
    Googleマップ風切替
 ========================= */
@@ -253,6 +258,28 @@ function switchMap(mapId, btn){
     btn.classList.add("active-tab");
     activeTabButton = btn;
   }
+
+
+// GoatCounter：地図タブのクリックを記録
+  if (window.goatcounter && typeof window.goatcounter.count === "function") {
+    const tabNames = {
+      main: "通常地図",
+      all: "全体地図",
+      nether: "ネザー地図",
+      land: "にじさんじランド",
+      new: "新鯖通常地図",
+      new_all: "新鯖全体地図",
+      new_nether: "新鯖ネザー地図",
+      sakura: "桜ンボ村"
+    };
+
+    goatcounter.count({
+      path: "map-tab/" + mapId,
+      title: tabNames[mapId] || mapId,
+      event: true
+    });
+  }
+
 
   const viewers = {
     main: viewer_2434map_main,
@@ -675,6 +702,9 @@ window.addEventListener("load", () => {
 		viewer_2434map_main.baseIconSize = 44;	//アイコン初期サイズ
 		viewer_2434map_main.mapId = "main";
 
+		// 通常地図 PC用マーカーサイズ10px
+		viewer_2434map_main.markerFontSize = 10;
+
 		// 通常地図タブに乗せるアイコンの倍率をセット 拡大倍率 値が大きいほど、拡大スピードが速い
 		viewer_2434map_main.zoomFactor = 0.4;
 	
@@ -711,6 +741,9 @@ window.addEventListener("load", () => {
 		// viewer に mapId を追加
 		viewer_2434map_all.baseIconSize = 30;	//アイコン初期サイズ
 		viewer_2434map_all.mapId = "all";
+
+		// 全体地図 PC用マーカーサイズ10px
+		viewer_2434map_all.markerFontSize = 10;
 
 		// 全体地図タブに乗せるアイコンの倍率をセット 拡大倍率 値が大きいほど、拡大スピードが速い
 		viewer_2434map_all.zoomFactor = 0.2;
@@ -771,6 +804,9 @@ window.addEventListener("load", () => {
 		// viewer に mapId を追加
 		viewer_2434map_nether.baseIconSize = 20;	//アイコン初期サイズ
 		viewer_2434map_nether.mapId = "nether";
+
+		// ネザー地図 PC用マーカーサイズ10px
+		viewer_2434map_nether.markerFontSize = 10;
 
 		// ネザー地図タブに乗せるアイコンの倍率をセット 拡大倍率 値が大きいほど、拡大スピードが速い
 		viewer_2434map_nether.zoomFactor = 0.6;
@@ -836,6 +872,9 @@ window.addEventListener("load", () => {
 		viewer_2434map_new.baseIconSize = 44;	//アイコン初期サイズ
 		viewer_2434map_new.mapId = "new";
 
+		// 新鯖通常地図 PC用マーカーサイズ10px
+		viewer_2434map_new.markerFontSize = 10;
+
 		// 新鯖通常地図タブに乗せるアイコンの倍率をセット 拡大倍率 値が大きいほど、拡大スピードが速い
 		viewer_2434map_new.zoomFactor = 0.4;
 	
@@ -876,6 +915,9 @@ window.addEventListener("load", () => {
 		viewer_2434map_new_all.baseIconSize = 30;	//アイコン初期サイズ
 		viewer_2434map_new_all.mapId = "new_all";
 
+		// 新鯖全体地図 PC用マーカーサイズ10px
+		viewer_2434map_new_all.markerFontSize = 10;
+
 		// 新鯖全体地図タブに乗せるアイコンの倍率をセット 拡大倍率 値が大きいほど、拡大スピードが速い
 		viewer_2434map_new_all.zoomFactor = 0.2;
 	
@@ -910,6 +952,9 @@ window.addEventListener("load", () => {
 		// viewer に mapId を追加
 		viewer_2434map_new_nether.baseIconSize = 20;	//アイコン初期サイズ
 		viewer_2434map_new_nether.mapId = "new_nether";
+
+		// 新鯖ネザー地図 PC用マーカーサイズ10px
+		viewer_2434map_new_nether.markerFontSize = 10;
 
 		// 新鯖ネザー地図タブに乗せるアイコンの倍率をセット 拡大倍率 値が大きいほど、拡大スピードが速い
 		viewer_2434map_new_nether.zoomFactor = 0.6;
@@ -1037,7 +1082,7 @@ window.addEventListener("load", () => {
 
 </div><!--cp_tabpanelsタブの中身（表示エリア）をまとめる箱閉じ-->
 
-
+<script data-goatcounter="https://2434map3c.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 
 </html>
