@@ -259,6 +259,8 @@ function switchMap(mapId, btn){
     activeTabButton = btn;
   }
 
+// GoatCounter：地図タブのクリックを記録
+  trackRawCount("maptab", mapId);
 
 // GoatCounter：地図タブのクリックを記録
   if (window.goatcounter && typeof window.goatcounter.count === "function") {
@@ -279,6 +281,27 @@ function switchMap(mapId, btn){
       event: true
     });
   }
+// 1回ごとの操作を識別するID
+function trackRawCount(type, detail = "") {
+  if (!window.goatcounter ||
+      typeof window.goatcounter.count !== "function") return;
+
+  const date = new Date();
+  const day =
+    date.getFullYear() + "-" +
+    String(date.getMonth() + 1).padStart(2, "0") + "-" +
+    String(date.getDate()).padStart(2, "0");
+
+  const id = crypto.randomUUID
+    ? crypto.randomUUID()
+    : Date.now() + "-" + Math.random();
+
+  goatcounter.count({
+    path: "raw/" + type + "/" + day + "/" + detail + "/" + id,
+    title: "表示回数記録",
+    event: true
+  });
+}
 
 
   const viewers = {
@@ -385,6 +408,7 @@ console.log("描画タイル level:",level);//ログだし
 ========================= */
 window.addEventListener("load", () => {
     switchMap("main");
+	trackRawCount("pageview");	// ページ表示を1回記録
 });
 
 </script>
